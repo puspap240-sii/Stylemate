@@ -12,6 +12,14 @@ const categories = [
   ['Shoes', 'shoes', 'The right step for any occasion.', 5],
   ['Accessories', 'accessories', 'Small details, personal style.', 6]
 ];
+const localImages = {
+  'SM-KNT-011': '/uploads/sweater.jpg',
+  'SM-OWT-003': '/uploads/long-coat.jpg',
+  'SM-BTM-004': '/uploads/jeans.jpg',
+  'SM-SHO-005': '/uploads/sneaker.jpg',
+  'SM-ACC-006': '/uploads/bag.jpg',
+  'SM-JKT-010': '/uploads/everyday-jacket.jpg'
+};
 
 const products = [
   { sku: 'SM-TEE-001', name: 'The Everyday Tee', category: 'clothing', price: 38, compare: null, image: 'photo-1521572163474-6864f9cf17ab', gender: 'unisex', style: 'Minimal', colors: ['Ivory', 'Black'], sizes: ['XS', 'S', 'M', 'L', 'XL'], tags: ['everyday', 'minimal', 'casual'], stock: 36, featured: 1, description: 'A beautifully weighted cotton tee with a relaxed shoulder and a clean, straight hem. Made to be worn on repeat.' },
@@ -57,7 +65,7 @@ async function seed() {
       `INSERT INTO products (category_id, sku, name, description, price, compare_at_price, image_url, gender, style, colors, sizes, tags, stock, is_featured, is_active)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
        ON DUPLICATE KEY UPDATE category_id=VALUES(category_id), name=VALUES(name), description=VALUES(description), price=VALUES(price), compare_at_price=VALUES(compare_at_price), image_url=VALUES(image_url), gender=VALUES(gender), style=VALUES(style), colors=VALUES(colors), sizes=VALUES(sizes), tags=VALUES(tags), stock=VALUES(stock), is_featured=VALUES(is_featured), is_active=1`,
-      [categoryIds.get(p.category), p.sku, p.name, p.description, p.price, p.compare, photos(p.image), p.gender, p.style, JSON.stringify(p.colors), JSON.stringify(p.sizes), JSON.stringify(p.tags), p.stock, p.featured]
+      [categoryIds.get(p.category), p.sku, p.name, p.description, p.price, p.compare, localImages[p.sku] || photos(p.image), p.gender, p.style, JSON.stringify(p.colors), JSON.stringify(p.sizes), JSON.stringify(p.tags), p.stock, p.featured]
     );
   }
 

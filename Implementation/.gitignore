@@ -3,4 +3,10 @@ node_modules/
 backend/.env
 frontend/uploads/*
 !frontend/uploads/.gitkeep
+!frontend/uploads/everyday-jacket.jpg
+!frontend/uploads/jeans.jpg
+!frontend/uploads/long-coat.jpg
+!frontend/uploads/sweater.jpg
+!frontend/uploads/sneaker.jpg
+!frontend/uploads/bag.jpg
 .DS_Store
