@@ -1,0 +1,11 @@
+{
+  "name": "stylemate-project",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "setup": "npm --prefix backend run setup",
+    "seed": "npm --prefix backend run seed"
+  }
+}
