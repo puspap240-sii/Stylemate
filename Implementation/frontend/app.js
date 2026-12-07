@@ -2,6 +2,7 @@ const app = document.getElementById('app');
 const state = {
   user: null,
   cart: { items: [], count: 0, subtotal: 0, shippingFee: 0, total: 0 },
+  photoCart: [],
   categories: [],
   filters: { q: '', category: '', size: '', gender: '', minPrice: '', maxPrice: '', sort: 'featured' },
   editProduct: null,
@@ -17,27 +18,27 @@ const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: '
 const money = value => currency.format(Number(value || 0));
 const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const closetPieces = [
-  { name: 'Everyday jacket', category: 'Outerwear · Fall', image: '/uploads/everyday-jacket.jpg' },
-  { name: 'Soft knit', category: 'Knitwear · Winter', image: '/uploads/sweater.jpg' },
-  { name: 'Dark denim jeans', category: 'Bottoms · All season', image: '/uploads/jeans.jpg' },
-  { name: 'Everyday sneakers', category: 'Shoes · Spring', image: '/uploads/sneaker.jpg' },
-  { name: 'Long coat', category: 'Outerwear · Winter', image: '/uploads/long-coat.jpg' },
-  { name: 'Shoulder bag', category: 'Accessories · All season', image: '/uploads/bag.jpg' },
-  { name: 'Red argyle cardigan', category: 'Knitwear · Fall', image: '/uploads/img_8442.jpg' },
-  { name: 'Grey button cardigan', category: 'Knitwear · Winter', image: '/uploads/img_8443.jpg' },
-  { name: 'Black top and dark denim', category: 'Everyday · All season', image: '/uploads/img_8444.jpg' },
-  { name: 'Black jacket and green scarf', category: 'Outerwear · Fall', image: '/uploads/img_8445.jpg' },
-  { name: 'Blue top and olive skirt', category: 'Everyday · Fall', image: '/uploads/img_8446.jpg' },
-  { name: 'Navy knit and black skirt', category: 'Knitwear · Fall', image: '/uploads/img_8447.jpg' },
-  { name: 'Grey knit and wide-leg trousers', category: 'Everyday · Fall', image: '/uploads/img_8448.jpg' },
-  { name: 'Blue stripe shirt and dark denim', category: 'Tops · All season', image: '/uploads/img_8449.jpg' },
-  { name: 'Brown Mary Jane shoes', category: 'Shoes · All season', image: '/uploads/img_8450.webp' },
-  { name: 'Olive sneakers', category: 'Shoes · All season', image: '/uploads/img_8451.webp' },
-  { name: 'Black leather tote', category: 'Accessories · All season', image: '/uploads/img_8452.avif' },
-  { name: 'Brown shoulder bag', category: 'Accessories · All season', image: '/uploads/img_8453.jpg' },
-  { name: 'Black buckle shoes', category: 'Shoes · All season', image: '/uploads/img_8454.avif' },
-  { name: 'Charcoal coat', category: 'Outerwear · Winter', image: '/uploads/img_8441.webp' },
-  { name: 'Black sneakers', category: 'Shoes · All season', image: '/uploads/img_8455.jpg' }
+  { name: 'Everyday jacket', category: 'Outerwear · Fall', price: 126, image: '/uploads/everyday-jacket.jpg' },
+  { name: 'Soft knit', category: 'Knitwear · Winter', price: 138, image: '/uploads/sweater.jpg' },
+  { name: 'Dark denim jeans', category: 'Bottoms · All season', price: 92, image: '/uploads/jeans.jpg' },
+  { name: 'Everyday sneakers', category: 'Shoes · Spring', price: 110, image: '/uploads/sneaker.jpg' },
+  { name: 'Long coat', category: 'Outerwear · Winter', price: 168, image: '/uploads/long-coat.jpg' },
+  { name: 'Shoulder bag', category: 'Accessories · All season', price: 78, image: '/uploads/bag.jpg' },
+  { name: 'Red argyle cardigan', category: 'Knitwear · Fall', price: 58, image: '/uploads/img_8442.jpg' },
+  { name: 'Grey button cardigan', category: 'Knitwear · Winter', price: 62, image: '/uploads/img_8443.jpg' },
+  { name: 'Black top and dark denim', category: 'Everyday · All season', price: 74, image: '/uploads/img_8444.jpg' },
+  { name: 'Black jacket and green scarf', category: 'Outerwear · Fall', price: 98, image: '/uploads/img_8445.jpg' },
+  { name: 'Blue top and olive skirt', category: 'Everyday · Fall', price: 84, image: '/uploads/img_8446.jpg' },
+  { name: 'Navy knit and black skirt', category: 'Knitwear · Fall', price: 96, image: '/uploads/img_8447.jpg' },
+  { name: 'Grey knit and wide-leg trousers', category: 'Everyday · Fall', price: 89, image: '/uploads/img_8448.jpg' },
+  { name: 'Blue stripe shirt and dark denim', category: 'Tops · All season', price: 76, image: '/uploads/img_8449.jpg' },
+  { name: 'Brown Mary Jane shoes', category: 'Shoes · All season', price: 68, image: '/uploads/img_8450.webp' },
+  { name: 'Olive sneakers', category: 'Shoes · All season', price: 74, image: '/uploads/img_8451.webp' },
+  { name: 'Black leather tote', category: 'Accessories · All season', price: 72, image: '/uploads/img_8452.avif' },
+  { name: 'Brown shoulder bag', category: 'Accessories · All season', price: 79, image: '/uploads/img_8453.jpg' },
+  { name: 'Black buckle shoes', category: 'Shoes · All season', price: 82, image: '/uploads/img_8454.avif' },
+  { name: 'Charcoal coat', category: 'Outerwear · Winter', price: 148, image: '/uploads/img_8441.webp' },
+  { name: 'Black sneakers', category: 'Shoes · All season', price: 88, image: '/uploads/img_8455.jpg' }
 ];
 const starterLooks = [
   { name: 'Easy layers, made yours.', occasion: 'Everyday', style: 'Layered', description: 'A black jacket and green scarf for a relaxed day out.', image: '/uploads/img_8445.jpg' },
@@ -47,6 +48,20 @@ const starterLooks = [
   { name: 'A softer evening', occasion: 'Evening', style: 'Modern classic', description: 'A navy knit and a long skirt for dinner plans.', image: '/uploads/img_8447.jpg' },
   { name: 'A green touch for fall', occasion: 'Everyday', style: 'Relaxed', description: 'An easy blue layer with an olive skirt.', image: '/uploads/img_8446.jpg' }
 ];
+const photoCartStorageKey = 'stylemate-photo-cart';
+function readPhotoCart() {
+  try {
+    const rows = JSON.parse(localStorage.getItem(photoCartStorageKey) || '[]');
+    return Array.isArray(rows) ? rows.filter(row => Number.isInteger(Number(row.id)) && closetPieces[Number(row.id)]).map(row => ({ id: Number(row.id), quantity: Math.max(1, Math.floor(Number(row.quantity) || 1)) })) : [];
+  } catch { return []; }
+}
+function savePhotoCart(rows) {
+  state.photoCart = rows;
+  localStorage.setItem(photoCartStorageKey, JSON.stringify(rows));
+}
+function photoCartCount() { return state.photoCart.reduce((count, item) => count + item.quantity, 0); }
+state.photoCart = readPhotoCart();
+
 const isLocalImage = url => /^\/uploads\/[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp|avif)$/i.test(String(url || ''));
 
 async function api(path, options = {}) {
@@ -107,7 +122,7 @@ function header(current) {
   const accountLink = user
     ? '<a class="icon-link account-link" href="#profile" data-route="profile"><span class="user-avatar">' + esc(user.name.slice(0, 1).toUpperCase()) + '</span><span class="account-name">' + esc(user.name.split(' ')[0]) + '</span></a>'
     : '<a class="icon-link account-link" href="#login" data-route="login" aria-label="Sign in"><span class="icon">♙</span><span class="account-name">Sign in</span></a>';
-  const core = [['Home','home'],['My Closet','wardrobe'],['Outfit Picks','stylist'],['Style Feed','feed']];
+  const core = [['Home','home'],['Shop','shop'],['My Closet','wardrobe'],['Outfit Picks','stylist'],['Style Feed','feed']];
   return '<div class="announcement">A little more considered. A lot more you.</div>' +
     '<header class="site-header"><div class="header-inner wrap">' +
     '<button class="mobile-menu icon-button" data-action="mobile-menu" aria-label="Open menu">☰</button>' +
@@ -118,10 +133,10 @@ function header(current) {
     '</nav>' +
     '<div class="header-actions"><button class="icon-button search-button" data-action="open-search" aria-label="Search">⌕</button>' +
     '<a class="icon-button saved-link" href="#favorites" data-route="favorites" aria-label="Saved pieces">♡</a>' + accountLink +
-    '<a class="bag-link" href="#cart" data-route="cart"><span>Bag</span><span class="bag-count">' + Number(state.cart.count || 0) + '</span></a></div>' +
+    '<a class="bag-link" href="#cart" data-route="cart"><span>Bag</span><span class="bag-count">' + Number(state.cart.count || 0) + photoCartCount() + '</span></a></div>' +
     '</div></header><div class="mobile-nav" id="mobile-nav">' +
     core.map(([label, route]) => navLink(label, route, current === route)).join('') +
-    navLink('Shop', 'shop', current === 'shop') + (user ? navLink('My orders', 'orders', current === 'orders') : '') +
+    (user ? navLink('My orders', 'orders', current === 'orders') : '') +
     '</div>';
 }
 
@@ -171,6 +186,15 @@ function productGrid(products, savedIds = []) {
   return '<div class="product-grid">' + pictured.map(p => productCard(p, savedIds)).join('') + '</div>';
 }
 
+function photoProductGrid(products) {
+  if (!products.length) return '<div class="empty-state"><span class="empty-mark">○</span><h3>No pieces match those filters.</h3><p>Try another search or clear the filters.</p><button class="button button-outline" data-action="clear-filters">Clear filters</button></div>';
+  return '<div class="product-grid">' + products.map(({ item, index }) => '<article class="product-card"><div class="product-image-link">' + image(item.image, item.name, 'product-image') + '</div><div class="product-info"><div class="product-meta"><span>' + esc(item.category.split(' · ')[0]) + '</span></div><strong class="product-name">' + esc(item.name) + '</strong><div class="product-price">' + money(item.price) + '</div><button class="button button-outline button-wide" data-action="add-photo-to-bag" data-id="' + index + '">Add to bag</button></div></article>').join('') + '</div>';
+}
+
+function slugifyCategory(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 async function homePage() {
   const { outfits } = await api('/outfits').catch(() => ({ outfits: [] }));
   const picks = outfits.slice(0, 3);
@@ -185,22 +209,30 @@ async function homePage() {
 }
 
 async function shopPage(query) {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(state.filters)) if (value) params.set(key, value);
-  if (query.has('category')) params.set('category', query.get('category'));
-  const [result, categories] = await Promise.all([api('/products?' + params.toString()), api('/categories')]);
-  state.categories = categories.categories;
-  const products = result.products.filter(product => isLocalImage(product.image_url));
-  return '<section class="page-intro wrap"><div><p class="eyebrow">The StyleMate shop</p><h1>Find your <em>feel-good fit.</em></h1><p>Pieces with a point of view. Easy to wear, even easier to make your own.</p></div><div class="page-intro-note"><span>01 — 06</span><small>THE COLLECTION<br>MADE FOR REAL LIFE</small></div></section>' +
+  if (query.has('category')) state.filters.category = query.get('category');
+  const categories = [...new Set(closetPieces.map(item => item.category.split(' · ')[0]))].map(name => ({ name, slug: slugifyCategory(name) }));
+  state.categories = categories;
+  const search = state.filters.q.trim().toLowerCase();
+  const category = state.filters.category;
+  let products = closetPieces.map((item, index) => ({ item, index })).filter(({ item }) => {
+    const matchesSearch = !search || (item.name + ' ' + item.category).toLowerCase().includes(search);
+    const matchesCategory = !category || slugifyCategory(item.category.split(' · ')[0]) === category;
+    const matchesMin = !state.filters.minPrice || item.price >= Number(state.filters.minPrice);
+    const matchesMax = !state.filters.maxPrice || item.price <= Number(state.filters.maxPrice);
+    return matchesSearch && matchesCategory && matchesMin && matchesMax;
+  });
+  if (state.filters.sort === 'price-low') products.sort((a, b) => a.item.price - b.item.price);
+  else if (state.filters.sort === 'price-high') products.sort((a, b) => b.item.price - a.item.price);
+  else if (state.filters.sort === 'name') products.sort((a, b) => a.item.name.localeCompare(b.item.name));
+  else if (state.filters.sort === 'newest') products.reverse();
+  return '<section class="page-intro wrap"><div><p class="eyebrow">The StyleMate shop</p><h1>Find your <em>feel-good fit.</em></h1><p>Pieces with a point of view. Easy to wear, even easier to make your own.</p></div><div class="page-intro-note"><span>01 — ' + String(closetPieces.length).padStart(2, '0') + '</span><small>THE COLLECTION<br>MADE FOR REAL LIFE</small></div></section>' +
     '<section class="wrap shop-layout"><aside class="shop-aside"><div class="aside-title"><span>Refine your edit</span><button class="text-button" data-action="clear-filters">Clear</button></div>' +
     '<form id="filter-form" class="filter-form" data-form="filters"><label class="filter-label">Search<input name="q" value="' + esc(state.filters.q) + '" placeholder="A piece, a colour…" type="search"></label>' +
-    '<label class="filter-label">Category<select name="category"><option value="">Everything</option>' + categories.categories.map(c => '<option value="' + esc(c.slug) + '" ' + ((query.get('category') || state.filters.category) === c.slug ? 'selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></label>' +
-    '<label class="filter-label">Size<select name="size"><option value="">Any size</option>' + ['XS', 'S', 'M', 'L', 'XL', '25', '26', '27', '28', '29', '30', '36', '37', '38', '39', '40', '41', '42', 'One size'].map(s => '<option ' + (state.filters.size === s ? 'selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></label>' +
-    '<label class="filter-label">Made for<select name="gender"><option value="">Everyone</option><option value="women" ' + (state.filters.gender === 'women' ? 'selected' : '') + '>Women</option><option value="men" ' + (state.filters.gender === 'men' ? 'selected' : '') + '>Men</option><option value="unisex" ' + (state.filters.gender === 'unisex' ? 'selected' : '') + '>Unisex</option></select></label>' +
+    '<label class="filter-label">Category<select name="category"><option value="">Everything</option>' + categories.map(c => '<option value="' + esc(c.slug) + '" ' + (state.filters.category === c.slug ? 'selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></label>' +
     '<div class="price-filter"><span class="filter-label">Price, USD</span><div><input name="minPrice" type="number" min="0" placeholder="Min" value="' + esc(state.filters.minPrice) + '"><span>to</span><input name="maxPrice" type="number" min="0" placeholder="Max" value="' + esc(state.filters.maxPrice) + '"></div></div>' +
     '<label class="filter-label">Sort by<select name="sort"><option value="featured">Our edit</option><option value="newest" ' + (state.filters.sort === 'newest' ? 'selected' : '') + '>Just in</option><option value="price-low" ' + (state.filters.sort === 'price-low' ? 'selected' : '') + '>Price: low to high</option><option value="price-high" ' + (state.filters.sort === 'price-high' ? 'selected' : '') + '>Price: high to low</option><option value="name" ' + (state.filters.sort === 'name' ? 'selected' : '') + '>Name</option></select></label>' +
-    '<button class="button button-dark filter-submit">Show ' + products.length + ' pieces</button></form></aside>' +
-    '<div class="shop-results"><div class="results-top"><span>' + products.length + ' pieces to love</span><span class="results-note">Curated for everyday living</span></div>' + productGrid(products) + '</div></section>';
+    '<button class="button button-dark filter-submit">Show ' + products.length + ' pieces</button><p class="filter-help">Sample prices. No size or stock options.</p></form></aside>' +
+    '<div class="shop-results"><div class="results-top"><span>' + products.length + ' pieces to love</span><span class="results-note">Curated for everyday living</span></div>' + photoProductGrid(products) + '</div></section>';
 }
 
 async function productPage(id) {
@@ -240,12 +272,27 @@ async function lookPage(id) {
 }
 
 async function cartPage() {
-  if (!state.user) return authPrompt('Your bag is waiting.', 'Sign in to keep your bag and finish checking out.', 'cart');
-  const { items, subtotal, shippingFee, total } = await api('/cart');
-  state.cart = { items, subtotal, shippingFee, total, count: items.reduce((n, item) => n + Number(item.quantity), 0) };
-  const rows = items.length ? items.map(item => '<div class="cart-row">' + image(item.image_url, item.name, 'cart-image') + '<div class="cart-item-copy"><a href="#product/' + item.product_id + '" data-route="product/' + item.product_id + '" class="product-name">' + esc(item.name) + '</a><span>Size ' + esc(item.size) + ' · ' + money(item.price) + '</span><form data-form="cart-update" data-id="' + item.id + '" class="quantity-form"><button type="button" data-action="quantity" data-id="' + item.id + '" data-delta="-1" aria-label="Decrease quantity">−</button><input name="quantity" aria-label="Quantity" type="number" min="1" max="10" value="' + item.quantity + '"><button type="button" data-action="quantity" data-id="' + item.id + '" data-delta="1" aria-label="Increase quantity">+</button><button type="submit" class="sr-only">Update</button></form></div><strong class="cart-line-total">' + money(item.price * item.quantity) + '</strong><button class="remove-button" data-action="remove-cart" data-id="' + item.id + '" aria-label="Remove ' + esc(item.name) + '">×</button></div>').join('') : '<div class="empty-state"><span class="empty-mark">♡</span><h3>Your bag is taking a little breather.</h3><p>Find a piece you love and bring it along.</p><a href="#shop" data-route="shop" class="button button-dark">Explore the shop ↗</a></div>';
-  return '<section class="page-intro simple-intro wrap"><div><p class="eyebrow">Your picks, together</p><h1>Your <em>shopping bag.</em></h1><p>Good choices, all in one place.</p></div></section><section class="wrap cart-layout"><div class="cart-items">' + (items.length ? '<div class="cart-table-head"><span>Piece</span><span>Subtotal</span></div>' + rows : rows) + '</div>' +
-    (items.length ? '<aside class="order-summary"><p class="eyebrow">A little total</p><h2>Order summary</h2><div class="summary-line"><span>Subtotal</span><span>' + money(subtotal) + '</span></div><div class="summary-line"><span>Shipping</span><span>' + (shippingFee ? money(shippingFee) : 'On us') + '</span></div><p class="summary-note">' + (subtotal >= 100 ? 'Complimentary shipping is yours.' : 'Free shipping on orders over $100.') + '</p><div class="summary-total"><span>Total</span><strong>' + money(total) + '</strong></div><a href="#checkout" data-route="checkout" class="button button-dark button-wide">Continue to checkout ↗</a><a href="#shop" data-route="shop" class="continue-link">Keep looking around</a></aside>' : '') + '</section>';
+  const photoItems = state.photoCart.map(row => Object.assign({}, closetPieces[row.id], { id: row.id, quantity: row.quantity }));
+  let accountCart = { items: [], subtotal: 0, shippingFee: 0, total: 0 };
+  if (state.user) {
+    try { accountCart = await api('/cart'); }
+    catch (error) { if (!photoItems.length) throw error; }
+    state.cart = Object.assign(accountCart, { count: accountCart.items.reduce((n, item) => n + Number(item.quantity), 0) });
+  } else if (!photoItems.length) {
+    return authPrompt('Your bag is waiting.', 'Sign in to keep your bag and finish checking out.', 'cart');
+  }
+  const serverItems = accountCart.items || [];
+  const photoSubtotal = photoItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = Number(accountCart.subtotal || 0) + photoSubtotal;
+  const shippingFee = photoItems.length ? 0 : Number(accountCart.shippingFee || 0);
+  const total = subtotal + shippingFee;
+  const serverRows = serverItems.map(item => '<div class="cart-row">' + image(item.image_url, item.name, 'cart-image') + '<div class="cart-item-copy"><a href="#product/' + item.product_id + '" data-route="product/' + item.product_id + '" class="product-name">' + esc(item.name) + '</a><span>Size ' + esc(item.size) + ' · ' + money(item.price) + '</span><form data-form="cart-update" data-id="' + item.id + '" class="quantity-form"><button type="button" data-action="quantity" data-id="' + item.id + '" data-delta="-1" aria-label="Decrease quantity">−</button><input name="quantity" aria-label="Quantity" type="number" min="1" max="10" value="' + item.quantity + '"><button type="button" data-action="quantity" data-id="' + item.id + '" data-delta="1" aria-label="Increase quantity">+</button><button type="submit" class="sr-only">Update</button></form></div><strong class="cart-line-total">' + money(item.price * item.quantity) + '</strong><button class="remove-button" data-action="remove-cart" data-id="' + item.id + '" aria-label="Remove ' + esc(item.name) + '">×</button></div>').join('');
+  const photoRows = photoItems.map(item => '<div class="cart-row">' + image(item.image, item.name, 'cart-image') + '<div class="cart-item-copy"><strong class="product-name">' + esc(item.name) + '</strong><span>' + esc(item.category) + ' · ' + money(item.price) + '</span><span>Quantity ' + item.quantity + '</span></div><strong class="cart-line-total">' + money(item.price * item.quantity) + '</strong><button class="remove-button" data-action="remove-photo-from-bag" data-id="' + item.id + '" aria-label="Remove ' + esc(item.name) + '">×</button></div>').join('');
+  const hasItems = serverItems.length + photoItems.length > 0;
+  const rows = hasItems ? '<div class="cart-table-head"><span>Piece</span><span>Subtotal</span></div>' + serverRows + photoRows : '<div class="empty-state"><span class="empty-mark">♡</span><h3>Your bag is taking a little breather.</h3><p>Find a piece you love and bring it along.</p><a href="#shop" data-route="shop" class="button button-dark">Explore the shop ↗</a></div>';
+  const checkoutAction = photoItems.length ? '<p class="summary-note">These photo products are for bag selection only; checkout is not connected.</p>' : '<a href="#checkout" data-route="checkout" class="button button-dark button-wide">Continue to checkout ↗</a>';
+  return '<section class="page-intro simple-intro wrap"><div><p class="eyebrow">Your picks, together</p><h1>Your <em>shopping bag.</em></h1><p>Good choices, all in one place.</p></div></section><section class="wrap cart-layout"><div class="cart-items">' + rows + '</div>' +
+    (hasItems ? '<aside class="order-summary"><p class="eyebrow">A little total</p><h2>Order summary</h2><div class="summary-line"><span>Subtotal</span><span>' + money(subtotal) + '</span></div><div class="summary-line"><span>Shipping</span><span>' + (photoItems.length ? 'Not set' : shippingFee ? money(shippingFee) : 'On us') + '</span></div><p class="summary-note">' + (photoItems.length ? 'Sample prices.' : subtotal >= 100 ? 'Complimentary shipping is yours.' : 'Free shipping on orders over $100.') + '</p><div class="summary-total"><span>Total</span><strong>' + money(total) + '</strong></div>' + checkoutAction + (photoItems.length ? '' : '<a href="#shop" data-route="shop" class="continue-link">Keep looking around</a>') + '</aside>' : '') + '</section>';
 }
 
 function authPrompt(title, description, next) {
@@ -288,14 +335,19 @@ async function stylistPage() {
 }
 
 function recommendationMarkup(result) {
-  return '<div class="recommendation-heading"><p class="eyebrow">Picked for you</p><h2>Outfit ideas for <em>' + esc(result.occasion.toLowerCase()) + '.</em></h2><p>' + esc(result.note) + '</p></div>' +
-    (result.outfits.length ? '<div class="recommendation-looks">' + result.outfits.slice(0, 3).map(outfitCard).join('') + '</div>' : '<div class="stylist-placeholder"><h2>No outfit picks yet.</h2><p>Try a different occasion or style.</p></div>') +
+  const occasion = result.occasion || 'Everyday';
+  const localLooks = starterLooks.filter(look => look.occasion.toLowerCase() === occasion.toLowerCase());
+  const fallbackLooks = (localLooks.length ? localLooks : starterLooks).slice(0, 3);
+  const looks = result.outfits?.length
+    ? '<div class="recommendation-looks">' + result.outfits.slice(0, 3).map(outfitCard).join('') + '</div>'
+    : '<div class="recommendation-looks">' + fallbackLooks.map(starterLookCard).join('') + '</div>';
+  return '<div class="recommendation-heading"><p class="eyebrow">Picked for you</p><h2>Outfit ideas for <em>' + esc(occasion.toLowerCase()) + '.</em></h2><p>' + esc(result.note || 'A few starter ideas from the StyleMate photo lookbook.') + '</p></div>' + looks +
     (result.products && result.products.length ? '<h3>Pieces used in these looks</h3>' + productGrid(result.products.slice(0, 3)) : '');
 }
 
 async function wardrobePage() {
-  const intro = '<section class="page-intro simple-intro wrap"><div><p class="eyebrow">Your pieces, in one place</p><h1>My <em>Closet.</em></h1><p>Browse the StyleMate photos first, then sign in to manage your own wardrobe.</p></div></section>';
-  const samples = '<section class="wrap closet-samples"><div class="section-heading"><div><p class="eyebrow">StyleMate photo collection</p><h2>Photos ready to browse</h2><p class="section-copy">All bundled images are here when you open My Closet.</p></div><span class="wardrobe-count">' + closetPieces.length + '<small>PHOTOS</small></span></div><div class="wardrobe-grid">' + closetPieces.map(item => '<article class="wardrobe-card">' + image(item.image, item.name, '') + '<div><span class="product-meta">' + esc(item.category) + '</span><strong>' + esc(item.name) + '</strong></div></article>').join('') + '</div></section>';
+  const intro = '<section class="page-intro simple-intro wrap"><div><p class="eyebrow">Your pieces, in one place</p><h1>My <em>Closet.</em></h1><p>Choose a photo product below, or sign in to manage your personal wardrobe.</p></div></section>';
+  const samples = '<section class="wrap closet-samples"><div class="section-heading"><div><p class="eyebrow">StyleMate photo products</p><h2>Pick a piece</h2><p class="section-copy">Choose a photo and add it to your bag. Prices are samples.</p></div><span class="wardrobe-count">' + closetPieces.length + '<small>PRODUCTS</small></span></div><div class="wardrobe-grid">' + closetPieces.map((item, index) => '<article class="wardrobe-card">' + image(item.image, item.name, '') + '<div><span class="product-meta">' + esc(item.category) + '</span><strong>' + esc(item.name) + '</strong><span class="photo-product-price">' + money(item.price) + '</span><button class="button button-outline button-wide" data-action="add-photo-to-bag" data-id="' + index + '">Add to bag</button></div></article>').join('') + '</div></section>';
   if (!state.user) return intro + samples + authPrompt('Save pieces to your wardrobe.', 'Sign in to add notes, colors, and seasons to your own closet.', 'wardrobe');
   const { items } = await api('/wardrobe').catch(() => ({ items: [] }));
   return intro + samples + '<section class="wrap personal-wardrobe"><div class="page-intro simple-intro"><div><p class="eyebrow">Your personal wardrobe</p><h2>My saved pieces</h2><p>These are the items you have added to your account.</p></div><span class="wardrobe-count">' + items.length + '<small>PIECES</small></span></div>' +
@@ -450,6 +502,22 @@ async function handleAction(button) {
   const action = button.dataset.action;
   const id = button.dataset.id;
   if (action === 'retry') return render();
+  if (action === 'add-photo-to-bag') {
+    const productId = Number(id);
+    if (!closetPieces[productId]) return;
+    const rows = readPhotoCart();
+    const existing = rows.find(item => item.id === productId);
+    if (existing) existing.quantity += 1;
+    else rows.push({ id: productId, quantity: 1 });
+    savePhotoCart(rows);
+    setToast('Added to your bag.');
+    return render();
+  }
+  if (action === 'remove-photo-from-bag') {
+    savePhotoCart(state.photoCart.filter(item => item.id !== Number(id)));
+    setToast('Removed from your bag.');
+    return render();
+  }
   if (action === 'show-add-piece') { document.getElementById('add-piece-modal')?.removeAttribute('hidden'); return; }
   if (action === 'hide-add-piece') { document.getElementById('add-piece-modal')?.setAttribute('hidden', ''); return; }
   if (action === 'clear-closet-filters') {
@@ -599,7 +667,7 @@ async function handleSubmit(form) {
       form.reset();
       setToast('Thanks — newsletter signup is a demo placeholder.');
     } else if (kind === 'filters') {
-      state.filters = Object.assign({}, state.filters, body);
+      state.filters = Object.assign({ q: '', category: '', size: '', gender: '', minPrice: '', maxPrice: '', sort: 'featured' }, body);
       const params = new URLSearchParams();
       if (state.filters.category) params.set('category', state.filters.category);
       return go('shop' + (params.toString() ? '?' + params.toString() : ''));
@@ -656,9 +724,14 @@ async function handleSubmit(form) {
       setToast('A new piece is in your wardrobe.');
       return render();
     } else if (kind === 'stylist') {
-      const result = await api('/styling/recommendations', { method: 'POST', body });
-      state.lastRecommendations = result;
-      document.getElementById('stylist-result').innerHTML = recommendationMarkup(result);
+      const result = await api('/styling/recommendations', { method: 'POST', body }).catch(() => null);
+      state.lastRecommendations = result && result.outfits?.length ? result : {
+        occasion: body.occasion || 'Everyday',
+        note: 'A few starter ideas from the StyleMate photo lookbook.',
+        outfits: [],
+        products: []
+      };
+      document.getElementById('stylist-result').innerHTML = recommendationMarkup(state.lastRecommendations);
       document.getElementById('stylist-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     } else if (kind === 'admin-product') {

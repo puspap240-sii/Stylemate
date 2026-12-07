@@ -159,10 +159,12 @@ select { appearance: auto; }
 .price-filter > div { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 9px; }
 .price-filter input { width: calc(50% - 20px); }
 .filter-submit { min-height: 43px; }
+.filter-help { margin: -8px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
 .shop-results { min-width: 0; }
 .results-top { display: flex; justify-content: space-between; padding: 15px 0; color: var(--muted); font-size: 9px; }
 .results-top span:first-child { color: var(--ink); font-weight: 600; }
 .shop-results .product-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 28px 16px; }
+.shop-results .product-info > .button { min-height: 38px; margin-top: 10px; font-size: 9px; }
 .breadcrumb { display: flex; flex-wrap: wrap; gap: 9px; padding-top: 30px; color: var(--muted); font-size: 9px; }
 .breadcrumb a { color: var(--olive); text-decoration: underline; text-underline-offset: 3px; }
 .product-detail { display: grid; grid-template-columns: 1.08fr .92fr; gap: clamp(40px, 7vw, 105px); padding-top: 18px; padding-bottom: 90px; }
@@ -717,6 +719,8 @@ select { appearance: auto; }
 .wardrobe-card>img,.wardrobe-placeholder { aspect-ratio:.9; }
 .wardrobe-card>div:last-child { padding:12px; }
 .wardrobe-card strong { font-size:16px; }
+.photo-product-price { display:block;margin:8px 0;font-weight:600; }
+.wardrobe-card .button { min-height:36px;font-size:9px; }
 .closet-season { display:block;margin-top:3px; }
 .closet-no-results { padding:24px;color:var(--muted);text-align:center; }
 .stylist-workspace { grid-template-columns:minmax(270px,.72fr) minmax(0,1.28fr);gap:30px;padding-top:20px; }
