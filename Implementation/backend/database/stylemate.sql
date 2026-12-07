@@ -168,3 +168,24 @@ CREATE TABLE IF NOT EXISTS order_items (
   CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
   INDEX idx_order_items_order (order_id)
 ) ENGINE=InnoDB;
+
+-- Demo admin credentials: admin@gmail.com / admin123
+-- Replace these before using this database outside a local demo.
+
+UPDATE users
+SET name = 'StyleMate Admin',
+    password_hash = '$2a$12$pZ.mLk.myd6WYr.DhYkjiuOeBajj0/0yciLZphpCS3fSn8U5C54Bq',
+    role = 'admin',
+    is_active = 1
+WHERE email = 'admin@gmail.com';
+
+INSERT INTO users (name, username, email, password_hash, role, is_active)
+SELECT 'StyleMate Admin', CONCAT('admin-', REPLACE(UUID(), '-', '')),
+       'admin@gmail.com', '$2a$12$pZ.mLk.myd6WYr.DhYkjiuOeBajj0/0yciLZphpCS3fSn8U5C54Bq', 'admin', 1
+WHERE NOT EXISTS (
+  SELECT 1 FROM users WHERE email = 'admin@gmail.com'
+);
+
+SELECT email, role, is_active
+FROM users
+WHERE email = 'admin@gmail.com';
