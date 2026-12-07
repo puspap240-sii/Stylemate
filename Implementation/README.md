@@ -6,7 +6,7 @@ The desktop mockup is in `../Design/StyleMate Mockup.html`. The database tables 
 
 ## What is included
 
-- Responsive storefront with clothing photography, catalog search, category/size/gender/price filters, sorting, product details, and product image fallbacks.
+- Responsive storefront with local clothing photos, catalog search, category/size/gender/price filters, sorting, and product details.
 - Customer registration, sign-in, profile preferences, saved products and outfit ideas, a personal wardrobe, cart, checkout, and order history.
 - Styling edit based on selected occasion, style, color, budget, and saved profile preferences.
 - Role-protected admin overview, product and image CRUD, category CRUD, outfit content CRUD, customer access management, and order status management.
@@ -51,7 +51,7 @@ The desktop mockup is in `../Design/StyleMate Mockup.html`. The database tables 
    npm run seed
    ~~~
 
-   To apply the refreshed product photos to an existing catalog without reseeding other data, run `npm run update-images` from `Implementation/`.
+   To apply local product and outfit photos to an existing catalog and clear unbundled demo image URLs, run `npm run update-images` from `Implementation/`.
 
 5. Run `npm start` from `Implementation/` and visit http://localhost:3000. Create a customer account in the app. Admin sign-in uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `backend/.env`.
 
@@ -78,13 +78,17 @@ frontend/app.js           Customer and admin screens
 backend/database/stylemate.sql  MySQL database and table definitions
 backend/scripts/          Database setup and seed scripts
 backend/src/               Express routes, database connection, and security
-backend/uploads/           Local image uploads
+frontend/uploads/          Bundled photos and local image uploads
 ~~~
+
+## Photos
+
+All storefront photos are served from `frontend/uploads/`. This folder contains the six original bundled photos plus 15 photos supplied for this update. The site does not load product photos from Unsplash. Catalog items without a local product photo stay hidden from product grids until an image is added.
 
 ## Demo behavior and external services
 
 - Catalog prices are seeded and displayed in USD. Change the formatter and catalog prices if you use another currency.
-- Seeded fashion photography loads from Unsplash's image CDN, so those remote photos require an internet connection. Admin product images upload to `frontend/uploads/`; use persistent object storage for a deployed multi-instance site.
+- Admin product images upload to `frontend/uploads/`; use persistent object storage for a deployed multi-instance site.
 - Checkout records an order and reduces inventory, but no card payment, tax service, shipping provider, email service, or delivery tracking is connected. The demo shipping rule is $6.95 below $100 and free at $100 or more.
 - Styling recommendations are transparent catalog-matching rules. No AI model or external styling API is connected.
 - The footer newsletter form is a visual placeholder and does not send email.

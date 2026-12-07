@@ -677,9 +677,28 @@ select { appearance: auto; }
 .recent-piece-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px; }
 .recent-piece { overflow:hidden;border-radius:9px;background:#f4f2eb; }
 .recent-piece img { width:100%;aspect-ratio:1;object-fit:cover; }
+.image-placeholder { display:grid;place-items:center;color:var(--muted);background:#eeece4;font-size:10px;text-align:center; }
+.image-placeholder span { padding:10px; }
+.product-image.image-placeholder { width:100%;aspect-ratio:.78; }
+.look-photo .image-placeholder { width:100%;aspect-ratio:.82; }
+.look-detail-image>.image-placeholder { width:100%;aspect-ratio:.8; }
+.feed-photo .image-placeholder { width:100%;max-height:490px;aspect-ratio:1.25; }
+.checkout-item .image-placeholder { width:49px;height:60px; }
+.recent-piece .image-placeholder { width:100%;aspect-ratio:1; }
+.wardrobe-card>.image-placeholder { width:100%;aspect-ratio:.9; }
+.admin-look-list .image-placeholder { width:74px;height:83px; }
+.product-pick .image-placeholder { width:100%;aspect-ratio:1; }
+.home-style-preview { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }
+.home-style-preview>a { min-width:0; }
+.home-style-preview img { width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:8px; }
+.home-style-preview strong { display:block;margin-top:5px;overflow:hidden;font:13px var(--serif);text-overflow:ellipsis;white-space:nowrap; }
 .recent-piece span { display:grid;gap:2px;padding:8px; }
 .recent-piece strong { overflow:hidden;font:14px var(--serif);text-overflow:ellipsis;white-space:nowrap; }
 .recent-piece small,.closet-season { color:var(--muted);font-size:9px;text-transform:capitalize; }
+.closet-samples { padding-bottom:42px; }
+.closet-samples .section-heading { margin-bottom:18px; }
+.personal-wardrobe { padding-top:28px; }
+.personal-wardrobe>.page-intro { padding-top:0; }
 .wardrobe-layout { grid-template-columns:230px minmax(0,1fr);gap:26px;padding-bottom:85px; }
 .closet-filters { position:sticky;top:100px;display:grid;gap:17px;padding:19px;border:1px solid var(--line);border-radius:13px;background:#fffefa; }
 .closet-filter-head { display:flex;justify-content:space-between;align-items:center; }

@@ -32,7 +32,7 @@ app.use(helmet({
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
-      imgSrc: ["'self'", 'data:', 'https:'],
+      imgSrc: ["'self'"],
       objectSrc: ["'none'"],
       scriptSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
@@ -68,6 +68,10 @@ const upload = multer({
 const route = handler => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: true, legacyHeaders: false });
 const clean = (value, max = 500) => String(value == null ? '' : value).trim().slice(0, max);
+const localImage = value => {
+  const imagePath = clean(value, 500);
+  return /^\/uploads\/[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp|avif)$/i.test(imagePath) ? imagePath : null;
+};
 const usernameFor = email => {
   const local = email.split('@')[0].replace(/[^a-z0-9_-]/gi, '').slice(0, 26) || 'stylemate';
   const suffix = crypto.createHash('sha256').update(email).digest('hex').slice(0, 8);
@@ -419,7 +423,7 @@ app.post('/api/wardrobe', requireAuth, route(async (req, res) => {
   if (name.length < 2) return res.status(400).json({ error: 'Give your wardrobe piece a name.' });
   const [result] = await pool.execute(
     'INSERT INTO clothing_items (user_id, name, category, image_url, color, season, notes) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [req.user.id, name, category, clean(req.body.imageUrl, 500) || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&h=1200&q=85', clean(req.body.color, 40) || null, season, clean(req.body.notes, 500) || null]
+    [req.user.id, name, category, localImage(req.body.imageUrl), clean(req.body.color, 40) || null, season, clean(req.body.notes, 500) || null]
   );
   res.status(201).json({ id: result.insertId });
 }));
@@ -501,7 +505,7 @@ function productValues(body, imageUrl, existing) {
   return [
     categoryId, sku, name, clean(body.description !== undefined ? body.description : existing && existing.description, 5000),
     price, body.compareAtPrice === '' || body.compareAtPrice == null ? null : Number(body.compareAtPrice),
-    imageUrl || clean(body.imageUrl || (existing && existing.image_url), 500) || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85',
+    imageUrl || localImage(body.imageUrl) || (existing && localImage(existing.image_url)) || '',
     gender, clean(body.style || (existing && existing.style) || 'Everyday', 80),
     JSON.stringify(colors), JSON.stringify(sizes), JSON.stringify(tags), stock, featured || body.is_featured === true ? 1 : 0
   ];
@@ -544,7 +548,7 @@ app.post('/api/admin/categories', requireAuth, requireAdmin, route(async (req, r
   const name = clean(req.body.name, 100);
   const slug = clean(req.body.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), 120);
   if (name.length < 2 || !slug) return res.status(400).json({ error: 'Add a category name.' });
-  const [result] = await pool.execute('INSERT INTO categories (name, slug, description, image_url, sort_order) VALUES (?, ?, ?, ?, ?)', [name, slug, clean(req.body.description, 500) || null, clean(req.body.imageUrl, 500) || null, Number(req.body.sortOrder) || 0]);
+  const [result] = await pool.execute('INSERT INTO categories (name, slug, description, image_url, sort_order) VALUES (?, ?, ?, ?, ?)', [name, slug, clean(req.body.description, 500) || null, localImage(req.body.imageUrl), Number(req.body.sortOrder) || 0]);
   res.status(201).json({ id: result.insertId });
 }));
 
@@ -552,7 +556,7 @@ app.put('/api/admin/categories/:id', requireAuth, requireAdmin, route(async (req
   const name = clean(req.body.name, 100);
   const slug = clean(req.body.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), 120);
   if (name.length < 2 || !slug) return res.status(400).json({ error: 'Add a category name.' });
-  await pool.execute('UPDATE categories SET name=?, slug=?, description=?, image_url=?, sort_order=? WHERE id=?', [name, slug, clean(req.body.description, 500) || null, clean(req.body.imageUrl, 500) || null, Number(req.body.sortOrder) || 0, req.params.id]);
+  await pool.execute('UPDATE categories SET name=?, slug=?, description=?, image_url=?, sort_order=? WHERE id=?', [name, slug, clean(req.body.description, 500) || null, localImage(req.body.imageUrl), Number(req.body.sortOrder) || 0, req.params.id]);
   res.json({ ok: true });
 }));
 
@@ -583,8 +587,8 @@ app.patch('/api/admin/users/:id', requireAuth, requireAdmin, route(async (req, r
 async function saveOutfit(req, id) {
   const name = clean(req.body.name, 100);
   const description = clean(req.body.description, 5000);
-  const coverImage = clean(req.body.coverImage || req.body.cover_image, 500);
-  if (name.length < 2 || description.length < 5 || !coverImage) throw Object.assign(new Error('Add a name, description and cover image URL.'), { status: 400 });
+  const coverImage = localImage(req.body.coverImage || req.body.cover_image);
+  if (name.length < 2 || description.length < 5 || !coverImage) throw Object.assign(new Error('Add a name, description and local cover image path.'), { status: 400 });
   const values = [req.user.id, name, description, coverImage, clean(req.body.occasion, 40) || 'Everyday', clean(req.body.style, 60) || 'Modern classic', JSON.stringify(toArray(req.body.tags)), boolValue(req.body.featured) ? 1 : 0];
   let outfitId = id;
   if (id) {
