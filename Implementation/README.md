@@ -51,6 +51,8 @@ The desktop mockup is in `../Design/StyleMate Mockup.html`. The database tables 
    npm run seed
    ~~~
 
+   To apply the refreshed product photos to an existing catalog without reseeding other data, run `npm run update-images` from `Implementation/`.
+
 5. Run `npm start` from `Implementation/` and visit http://localhost:3000. Create a customer account in the app. Admin sign-in uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `backend/.env`.
 
 From the Implementation folder, `npm run dev` uses Node's watch mode while editing. npm run setup can be run again safely; it only adds missing columns and tables. Running npm run seed again refreshes the sample product SKUs and storefront looks and sets the admin account password from .env; do not use the seed script as a production data migration.

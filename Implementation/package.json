@@ -6,6 +6,7 @@
     "start": "npm --prefix backend start",
     "dev": "npm --prefix backend run dev",
     "setup": "npm --prefix backend run setup",
-    "seed": "npm --prefix backend run seed"
+    "seed": "npm --prefix backend run seed",
+    "update-images": "npm --prefix backend run update-images"
   }
 }
